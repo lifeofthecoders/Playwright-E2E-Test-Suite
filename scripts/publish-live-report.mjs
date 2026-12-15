@@ -18,11 +18,19 @@ const REPORT_URL =
 const ACTIONS_URL =
   `https://github.com/${REPOSITORY}/actions`;
 
+
+
+
 async function runGH(args) {
   try {
+    const commandArgs =
+      args[0] === "auth"
+        ? args
+        : [...args, "--repo", REPOSITORY];
+
     const { stdout, stderr } = await execFileAsync(
       "gh",
-      args,
+      commandArgs,
       {
         encoding: "utf8",
         windowsHide: true,
@@ -39,6 +47,9 @@ async function runGH(args) {
     );
   }
 }
+
+
+
 
 async function getLatestRunId() {
   const output = await runGH([
@@ -149,7 +160,7 @@ function openReportInChrome(url) {
 
       path.join(
         process.env["PROGRAMFILES(X86)"] ||
-          "C:\\Program Files (x86)",
+        "C:\\Program Files (x86)",
         "Google",
         "Chrome",
         "Application",

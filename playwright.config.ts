@@ -4,8 +4,19 @@ import { defineConfig, devices } from "@playwright/test";
 const LOCAL_BASE_URL = "http://127.0.0.1:5173";
 const LIVE_BASE_URL = "https://shop-zone-ecommerce-demo.vercel.app";
 
+const environment =
+  process.env.TEST_ENV?.trim().toLowerCase() || "live";
+
+if (!["live", "local"].includes(environment)) {
+  throw new Error(
+    `Invalid TEST_ENV "${environment}". Use "live" or "local".`
+  );
+}
+
+// BASE_URL keeps GitHub Actions and custom URL overrides compatible.
 const baseURL =
-  process.env.BASE_URL?.trim() || LIVE_BASE_URL;
+  process.env.BASE_URL?.trim() ||
+  (environment === "local" ? LOCAL_BASE_URL : LIVE_BASE_URL);
 
 const hostname = new URL(baseURL).hostname;
 
@@ -44,12 +55,10 @@ export default defineConfig({
 
     ...devices["Desktop Chrome"],
 
-    // Use installed Google Chrome for local execution.
-    // GitHub Actions uses the Playwright-installed Chromium.
     ...(!isCI ? { channel: "chrome" } : {}),
   },
 
-  // Automatically start React only when testing localhost.
+  // Start the local application automatically when testing localhost.
   ...(isLocalApplication
     ? {
         webServer: {
